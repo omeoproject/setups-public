@@ -1,0 +1,6 @@
+{
+  "name": "Blank",
+  "description": "Just CLAUDE.md and git.",
+  "parts": ["mds/claude-md", "git/init"],
+  "off": []
+}

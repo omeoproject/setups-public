@@ -1,0 +1,14 @@
+{
+  "name": "setups",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Save project setups as editable parts and create new project folders from them.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

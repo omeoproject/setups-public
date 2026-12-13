@@ -1,0 +1,5 @@
+{
+  "name": "Setup page",
+  "description": "docs/setup.html: the card flow, applied parts, ports and deploy commands.",
+  "generate": "setup-page"
+}

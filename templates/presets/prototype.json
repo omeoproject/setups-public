@@ -1,0 +1,6 @@
+{
+  "name": "Prototype",
+  "description": "Glass prototype kit, gallery page and a launch config.",
+  "parts": ["artifacts/prototypes"],
+  "off": ["artifacts/prototypes-3d", "git/init", "mds/claude-md"]
+}

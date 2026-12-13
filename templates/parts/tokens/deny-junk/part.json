@@ -1,0 +1,11 @@
+{
+  "name": "Block junk reads",
+  "description": "Denies reads of node_modules, dist, .wrangler, coverage and the lock file.",
+  "merge": {
+    ".claude/settings.json": {
+      "permissions": {
+        "deny": ["Read(./node_modules/**)", "Read(./dist/**)", "Read(./.wrangler/**)", "Read(./coverage/**)", "Read(./package-lock.json)"]
+      }
+    }
+  }
+}

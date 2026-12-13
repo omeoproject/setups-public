@@ -1,0 +1,7 @@
+{
+  "name": "Lean Senior",
+  "description": "Wiki skeleton, the senior skill and short rules: one plan OK, one session, few tokens.",
+  "append": {
+    "CLAUDE.md": "\n## Lean Senior\n- Wiki: grep `wiki/` for the term; open only the matching section, never whole pages.\n- Bigger work: skill `senior`. Plan, one OK, then run `wiki/groups/<name>.md` here, no orchestrator.\n- Targeted test per step, full suite once at the end.\n- Stop only after 2 failed fixes or an owner-only decision.\n- `/review` only when asked. Sonnet by default; Opus only when the owner switches with /model.\n"
+  }
+}

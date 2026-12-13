@@ -1,0 +1,6 @@
+{
+  "name": "Model routing (light)",
+  "description": "Sonnet by default, Haiku for wide searches, Opus only when you switch.",
+  "append": { ".gitignore": "CLAUDE.local.md\n" },
+  "merge": { ".claude/settings.json": { "model": "sonnet" } }
+}

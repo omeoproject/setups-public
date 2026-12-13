@@ -1,0 +1,7 @@
+{
+  "name": "Tailwind CSS",
+  "description": "Tailwind CSS 4 through its Vite plugin.",
+  "requires": ["platform/web"],
+  "merge": { "package.json": { "devDependencies": { "tailwindcss": "^4.3.5", "@tailwindcss/vite": "^4.3.5" } } },
+  "append": { "src/main.js": "import './tailwind.css';\n" }
+}

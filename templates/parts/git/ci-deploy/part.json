@@ -1,0 +1,7 @@
+{
+  "name": "CI: test + deploy",
+  "description": "GitHub Actions: tests on every PR; on main also D1 migrations and wrangler deploy.",
+  "requires": ["deploy/cloudflare-d1"],
+  "conflicts": ["git/ci-test"],
+  "notes": "CI deploy: in the GitHub repo settings add the secret CLOUDFLARE_API_TOKEN (Workers + D1 edit rights) and the variable CLOUDFLARE_ACCOUNT_ID."
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Wiki context (lean)",
+  "description": "SessionStart: wiki page names, open decisions and the last 3 log lines, at most 1500 chars.",
+  "requires": ["tokens/lean-senior"],
+  "hookOutputChars": 1500,
+  "merge": {
+    ".claude/settings.json": {
+      "hooks": {
+        "SessionStart": [
+          { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/wiki-context.mjs\"", "timeout": 10 }] }
+        ]
+      }
+    }
+  }
+}

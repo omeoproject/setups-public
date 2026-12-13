@@ -1,0 +1,15 @@
+{
+  "name": "Desktop app",
+  "description": "electron-vite + React + electron-builder, Lean Senior.",
+  "parts": [
+    "platform/desktop",
+    "mds/claude-md", "mds/readme", "mds/decisions",
+    "git/init",
+    "skills/run", "skills/global-links",
+    "hooks/block-secrets", "hooks/wiki-context",
+    "agents/reviewer", "agents/explore",
+    "artifacts/setup-page",
+    "tokens/lean-senior", "tokens/model-routing", "tokens/deny-junk", "tokens/allowlist"
+  ],
+  "off": ["hooks/tests-on-stop", "agents/extractor", "mds/glossary"]
+}

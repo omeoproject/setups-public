@@ -1,0 +1,7 @@
+{
+  "name": "Expo (React Native)",
+  "description": "A blank Expo app in mobile/, made by create-expo-app.",
+  "steps": [
+    { "label": "Create Expo app in mobile/", "run": "npx create-expo-app@latest mobile --template blank --yes", "phase": "install", "default": true, "needs": "npx" }
+  ]
+}

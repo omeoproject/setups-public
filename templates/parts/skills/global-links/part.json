@@ -1,0 +1,7 @@
+{
+  "name": "Global skill links",
+  "description": "Points CLAUDE.md at the global skills instead of copying them.",
+  "append": {
+    "CLAUDE.md": "\n## Global skills (use, don't copy)\n- Ship finished work: `smart-ship`\n- Agent access to this app: `apply-mcp`\n- Test-first work: `tdd` · throwaway UI: `prototype`\n"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PWA",
+  "description": "Installable web app: manifest, icon and a small offline service worker.",
+  "requires": ["platform/web"],
+  "append": { "src/main.js": "import './pwa.js';\n" }
+}

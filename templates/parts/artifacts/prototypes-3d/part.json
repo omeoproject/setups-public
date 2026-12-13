@@ -1,0 +1,5 @@
+{
+  "name": "Prototypes: 3D kit",
+  "description": "three-kit.js helpers for three.js prototype pages (three from a CDN import map).",
+  "requires": ["artifacts/prototypes"]
+}

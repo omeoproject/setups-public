@@ -1,0 +1,15 @@
+{
+  "name": "Safe command allowlist",
+  "description": "Pre-allows dev, test, build and local git commands; nothing that deploys or pushes.",
+  "merge": {
+    ".claude/settings.json": {
+      "permissions": {
+        "allow": [
+          "Bash(npm run dev:*)", "Bash(npm run test:*)", "Bash(npm test:*)", "Bash(npm run build:*)", "Bash(npx vitest:*)",
+          "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)",
+          "Bash(npx wrangler dev:*)"
+        ]
+      }
+    }
+  }
+}

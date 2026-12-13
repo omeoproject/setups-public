@@ -1,0 +1,7 @@
+{
+  "name": "Flutter",
+  "description": "A Flutter app in mobile_flutter/, skipped when the Flutter SDK is missing.",
+  "steps": [
+    { "label": "Create Flutter app", "run": "flutter create mobile_flutter", "phase": "install", "default": true, "needs": "flutter" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Lucide icons",
+  "description": "lucide-vue-next icon components.",
+  "requires": ["platform/web"],
+  "merge": { "package.json": { "dependencies": { "lucide-vue-next": "^1.0.0" } } }
+}

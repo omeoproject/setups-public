@@ -1,0 +1,13 @@
+{
+  "name": "Tests on stop",
+  "description": "Runs npm test when Claude stops and sends it back to fix failures.",
+  "merge": {
+    ".claude/settings.json": {
+      "hooks": {
+        "Stop": [
+          { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/tests-on-stop.mjs\"", "timeout": 300 }] }
+        ]
+      }
+    }
+  }
+}

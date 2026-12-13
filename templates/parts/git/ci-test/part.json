@@ -1,0 +1,1 @@
+{ "name": "CI: test", "description": "GitHub Actions: npm ci and npm test on every push and pull request." }
