@@ -1,0 +1,23 @@
+{
+  "name": "Web app",
+  "description": "Hono Worker + Vue 3 + D1, PWA, Moneyger theme, Lean Senior, test CI.",
+  "parts": [
+    "platform/web", "platform/pwa",
+    "mds/claude-md", "mds/readme", "mds/setup-notes", "mds/decisions",
+    "git/init", "git/ci-test",
+    "localhost/launch",
+    "deploy/cloudflare-d1",
+    "ui/theme", "ui/lucide",
+    "skills/run", "skills/global-links",
+    "hooks/block-secrets", "hooks/wiki-context",
+    "agents/reviewer", "agents/explore",
+    "artifacts/setup-page",
+    "tokens/lean-senior", "tokens/model-routing", "tokens/deny-junk", "tokens/allowlist"
+  ],
+  "off": [
+    "platform/capacitor", "platform/expo", "platform/flutter",
+    "ui/sidebar-shell", "ui/tailwind",
+    "git/ci-deploy", "hooks/tests-on-stop", "agents/extractor",
+    "artifacts/prototypes", "artifacts/prototypes-3d", "mds/glossary"
+  ]
+}

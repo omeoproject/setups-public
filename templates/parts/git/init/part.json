@@ -1,0 +1,8 @@
+{
+  "name": "Git init",
+  "description": "git init on main and one local first commit, no remote.",
+  "steps": [
+    { "label": "git init", "run": "git init -b main", "phase": "init", "default": true, "needs": "git" },
+    { "label": "First commit", "run": "git add -A && git commit -q -m \"chore: initial setup\"", "phase": "final", "default": true, "needs": "git" }
+  ]
+}

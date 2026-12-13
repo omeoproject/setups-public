@@ -1,0 +1,20 @@
+appId: app.{{projectName}}
+productName: {{title}}
+
+# electron-vite builds into out/; package exactly that.
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+
+win:
+  target: [nsis]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target: [dmg]
+linux:
+  target: [AppImage]

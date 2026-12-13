@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · prototypes</title>
+<link rel="stylesheet" href="shared/glass.css">
+<!-- 3D pages also need: <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script> -->
+<style>
+  body { overflow: auto; }
+  main { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 64px 28px; }
+  header { text-align: center; margin-bottom: 40px; animation: rise .9s var(--ease) both; }
+  header .logo { margin: 0 auto 18px; width: 54px; height: 54px; }
+  header h1 { font-size: 40px; letter-spacing: -.03em; }
+  header p { color: var(--muted); margin-top: 8px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 18px; color: inherit; text-decoration: none; animation: rise .8s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 200ms); }
+  .card:hover { border-color: rgba(255, 181, 71, .35); }
+  .card p { color: var(--muted); font-size: 13px; flex: 1; }
+  .go { color: var(--amber); font-weight: 600; font-size: 13px; }
+  .empty { text-align: center; padding: 40px 24px; }
+  .empty code { color: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <h1>{{title}} prototypes</h1>
+    <p>Throwaway design pages, one idea each.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+</main>
+<script type="module">
+  import { esc, tilt } from './shared/ui.js';
+  // Add one line per page: { href: '1-name.html', title: 'Name', note: 'What it tries' }
+  const pages = [];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = pages.length
+    ? pages.map((p, i) => `<a class="card glass" href="${esc(p.href)}" data-tilt style="--i:${i}"><h2>${esc(p.title)}</h2><p>${esc(p.note ?? '')}</p><span class="go">Open →</span></a>`).join('')
+    : '<div class="empty glass" style="grid-column:1/-1"><h2>No prototypes yet</h2><p class="muted" style="margin-top:8px">Add <code>prototypes/1-name.html</code> (link <code>shared/glass.css</code>) and list it in <code>pages</code> in this file.</p></div>';
+  tilt();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "CLAUDE.md",
+  "description": "The base CLAUDE.md: what this is, commands, a few rules.",
+  "append": {
+    "CLAUDE.md": "# {{title}}\n\n## What this is\n{{title}} (`{{projectName}}`), created {{today}}.\n\n## Commands\n- `npm run dev`: start the app (web apps: http://localhost:{{port}})\n- `npm test`: run the tests\n\n## Rules\n- Small, plain changes. Run the matching test before saying done.\n- Never read or print `.env*`, `.dev.vars` or `settings.local.json`.\n- A hard-to-reverse choice gets its own file in `wiki/decisions/`.\n"
+  }
+}

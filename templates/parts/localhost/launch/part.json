@@ -1,0 +1,12 @@
+{
+  "name": "Launch config",
+  "description": ".claude/launch.json so the preview pane can start the app.",
+  "merge": {
+    ".claude/launch.json": {
+      "version": "0.0.1",
+      "configurations": [
+        { "name": "app", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": "{{#port}}" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Sidebar shell",
+  "description": "Replaces the hello page with a Moneyger-style shell: sidebar, top bar, stat tiles.",
+  "requires": ["ui/theme"]
+}

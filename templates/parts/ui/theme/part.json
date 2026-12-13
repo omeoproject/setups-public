@@ -1,0 +1,6 @@
+{
+  "name": "Moneyger theme",
+  "description": "Moneyger look: light tokens plus the dark glass theme with starfield and rise animation.",
+  "requires": ["platform/web"],
+  "append": { "src/main.js": "import './theme.css';\n" }
+}

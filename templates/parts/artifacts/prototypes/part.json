@@ -1,0 +1,12 @@
+{
+  "name": "Prototype gallery",
+  "description": "prototypes/ with a gallery page, the glass kit, and a launch config on the prototype port.",
+  "merge": {
+    ".claude/launch.json": {
+      "version": "0.0.1",
+      "configurations": [
+        { "name": "prototypes", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "{{protoPort}}", "-d", "prototypes"], "port": "{{#protoPort}}" }
+      ]
+    }
+  }
+}
