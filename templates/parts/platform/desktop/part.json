@@ -1,6 +1,7 @@
 {
   "name": "Desktop: Electron + React",
   "description": "electron-vite + React + electron-builder: main, preload and a hello window.",
+  "help": "Adds an electron-vite + React app: src/main, src/preload, src/renderer (a hello window), electron.vite.config.mjs, electron-builder.yml (Windows NSIS installer) and test/app.test.cjs. Merges package.json: name, main, scripts dev, build, preview, dist and test (node --test), React 18 and Electron tools. Appends node_modules, out, dist and .env* to .gitignore.\n\nUse it for a desktop app; don't combine with Web, which sets the same scripts. Runs npm install (on, needs npm; the Electron download is large).",
   "merge": {
     "package.json": {
       "name": "{{projectName}}",

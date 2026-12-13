@@ -11,10 +11,14 @@ const ICON = {
   presets: '<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
   parts: '<path d="M19.4 11H18V7a1 1 0 0 0-1-1h-4V4.6a2 2 0 1 0-4 0V6H5a1 1 0 0 0-1 1v3.4h1.4a2 2 0 1 1 0 4H4V18a1 1 0 0 0 1 1h3.4v-1.4a2 2 0 1 1 4 0V19H17a1 1 0 0 0 1-1v-4h1.4a2 2 0 1 0 0-4Z"/>',
   settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
 const svg = (name) => `<svg viewBox="0 0 24 24">${ICON[name]}</svg>`;
 const NAV_MAIN = [['dashboard', 'Dashboard'], ['new', 'New project'], ['flow', 'Flow']];
-const NAV_LIB = [['presets', 'Presets'], ['parts', 'Parts'], ['settings', 'Settings']];
+const NAV_LIB = [['presets', 'Presets'], ['parts', 'Parts'], ['settings', 'Settings'], ['help', 'Help']];
+// "?" buttons: hb(id) for app features (help.js), hbp(partId) for a part's own "help".
+const hb = (id) => `<button type="button" class="help-btn" data-help="${esc(id)}" aria-label="Help: ${esc((HELP[id] || {}).title || id)}" aria-expanded="false">?</button>`;
+const hbp = (id) => `<button type="button" class="help-btn" data-help-part="${esc(id)}" aria-label="Help: ${esc((partById(id) || {}).name || id)}" aria-expanded="false">?</button>`;
 const HOOK_EVENTS = ['PreToolUse', 'PostToolUse', 'SessionStart', 'Stop', 'SubagentStop', 'UserPromptSubmit', 'Notification', 'PreCompact'];
 
 function toast(msg, err = false) {
@@ -42,11 +46,12 @@ function render() {
   const nav = (list) => list.map(([id, label]) => `<a class="${S.view === id ? 'on' : ''}" data-go="${id}">${svg(id)}${label}</a>`).join('');
   $('#nav-main').innerHTML = nav(NAV_MAIN);
   $('#nav-lib').innerHTML = nav(NAV_LIB);
-  $('#page-title').textContent = [...NAV_MAIN, ...NAV_LIB].find(([id]) => id === S.view)[1];
+  $('#page-title').innerHTML = `${esc([...NAV_MAIN, ...NAV_LIB].find(([id]) => id === S.view)[1])} ${HELP[`view.${S.view}`] ? hb(`view.${S.view}`) : ''}`;
+  closeHelp();
   $('#side-foot').textContent = `${S.state.parts.length} parts · ${S.state.presets.length} presets`;
   document.documentElement.dataset.theme = S.state.settings.theme;
   const v = $('#view');
-  ({ dashboard, new: newProject, flow, presets, parts, settings })[S.view](v);
+  ({ dashboard, new: newProject, flow, presets, parts, settings, help: helpView })[S.view](v);
   if (S.state.errors.length && !S.warned) S.warned = true, toast(`Some templates did not load:\n${S.state.errors.join('\n')}`, true);
 }
 const rise = (i) => `data-rise style="--i:${i}"`;
@@ -62,9 +67,9 @@ function dashboard(v) {
     ['Ports in use', used.size], ['Last created', last ? esc(last.title) : '—'],
   ];
   v.innerHTML = `
-    <div class="tiles">${tiles.map(([k, n], i) => `<div class="tile" ${rise(i)}><span>${k}</span><strong class="ellipsis">${n}</strong></div>`).join('')}</div>
-    <div class="card" ${rise(5)}>
-      <div class="row"><h2>Projects</h2><span class="spacer"></span><button class="primary" data-go="new">${svg('new')} New project</button></div>
+    <div class="tiles">${tiles.map(([k, n], i) => `<div class="tile" ${rise(i)}><span>${k} ${i === 0 ? hb('dash.tiles') : ''}</span><strong class="ellipsis">${n}</strong></div>`).join('')}</div>
+    <div class="card" id="dash-projects" ${rise(5)}>
+      <div class="row"><h2>Projects ${hb('dash.projects')}</h2><span class="spacer"></span><button class="primary" data-go="new">${svg('new')} New project</button></div>
       ${reg.projects.length ? `<ul class="list">${reg.projects.map((p, i) => `
         <li class="click" data-open="${i}">
           <div class="ellipsis" style="flex:1"><b>${esc(p.title)}</b><div class="muted small ellipsis">${esc(p.path)}</div></div>
@@ -75,6 +80,7 @@ function dashboard(v) {
     </div>`;
   $$('[data-open]', v).forEach((el) => el.addEventListener('click', (e) => {
     const p = reg.projects[+el.dataset.open];
+    if (e.target.closest('.help-btn')) return;
     if (e.target.closest('[data-folder]')) return safe(() => call('shell:open', p.path));
     S.flow = { cards: p.cards || [], target: p.path, title: p.title, live: false, createdFolder: false, logs: {}, first: false };
     go('flow');
@@ -121,30 +127,31 @@ function newProject(v) {
   const preset = S.state.presets.find((p) => p.id === np.preset);
   const shown = (p) => np.showAll || !preset || np.parts.has(p.id) || preset.parts.includes(p.id) || (preset.off || []).includes(p.id);
   v.innerHTML = `
+    <div class="row muted small" style="margin-bottom:8px">Preset ${hb('np.presets')}</div>
     <div class="presets">${S.state.presets.map((p, i) => `
       <button class="pick ${p.id === np.preset ? 'on' : ''}" data-preset="${esc(p.id)}" ${rise(i)}><b>${esc(p.name)}</b><span>${esc(p.description || '')}</span></button>`).join('')}
     </div>
     <div class="grid2">
-      <div class="card" ${rise(4)}>
-        <div class="row"><h2>Parts</h2><span class="spacer"></span><label class="row small muted"><input type="checkbox" id="show-all" ${np.showAll ? 'checked' : ''}> Show every part</label></div>
+      <div class="card" id="np-parts" ${rise(4)}>
+        <div class="row"><h2>Parts ${hb('np.parts')}</h2><span class="spacer"></span><label class="row small muted"><input type="checkbox" id="show-all" ${np.showAll ? 'checked' : ''}> Show every part</label>${hb('np.showAll')}</div>
         ${S.state.categories.map((cat) => {
           const list = S.state.parts.filter((p) => p.category === cat && shown(p));
           if (!list.length) return '';
           return `<div class="cat"><h3>${esc(S.state.labels[cat])}</h3>${list.map((p) => `
             <label class="part"><input type="checkbox" data-part="${esc(p.id)}" ${np.parts.has(p.id) ? 'checked' : ''}>
-              <span><b>${esc(p.name)}</b><small>${esc(p.description || '')}</small></span><span class="cost" data-cost="${esc(p.id)}"></span></label>`).join('')}</div>`;
+              <span><b>${esc(p.name)}</b><small>${esc(p.description || '')}</small></span><span class="cost" data-cost="${esc(p.id)}"></span>${hbp(p.id)}</label>`).join('')}</div>`;
         }).join('')}
       </div>
       <div>
-        <div class="card" ${rise(5)}>
+        <div class="card" id="np-details" ${rise(5)}>
           <h2>Project details</h2>
           <div class="form">
-            <label class="f wide">Name<input id="np-title" placeholder="My new app" value="${esc(np.title)}"></label>
-            <label class="f wide">Parent folder<span class="row"><input id="np-parent" style="flex:1" value="${esc(np.parent)}"><button id="np-browse">Browse</button></span></label>
-            <label class="f">App port<input id="np-port" type="number" value="${esc(np.port ?? '')}"></label>
-            <label class="f">Prototype port<input id="np-proto" type="number" value="${esc(np.protoPort ?? '')}"></label>
-            <label class="f">D1 database<input id="np-db" placeholder="same as name" value="${esc(np.dbName)}"></label>
-            <label class="f">Domain<input id="np-domain" placeholder="name.workers.dev" value="${esc(np.domain)}"></label>
+            <label class="f wide" for="np-title"><span>Name ${hb('np.name')}</span><input id="np-title" placeholder="My new app" value="${esc(np.title)}"></label>
+            <label class="f wide" for="np-parent"><span>Parent folder ${hb('np.parent')}</span><span class="row"><input id="np-parent" style="flex:1" value="${esc(np.parent)}"><button id="np-browse">Browse</button></span></label>
+            <label class="f" for="np-port"><span>App port ${hb('np.port')}</span><input id="np-port" type="number" value="${esc(np.port ?? '')}"></label>
+            <label class="f" for="np-proto"><span>Prototype port ${hb('np.protoPort')}</span><input id="np-proto" type="number" value="${esc(np.protoPort ?? '')}"></label>
+            <label class="f" for="np-db"><span>D1 database ${hb('np.db')}</span><input id="np-db" placeholder="same as name" value="${esc(np.dbName)}"></label>
+            <label class="f" for="np-domain"><span>Domain ${hb('np.domain')}</span><input id="np-domain" placeholder="name.workers.dev" value="${esc(np.domain)}"></label>
           </div>
           <p class="muted small" id="np-target"></p>
         </div>
@@ -178,30 +185,30 @@ function renderPreview() {
   const blocks = plan.problems.filter((p) => p.level === 'block');
   box.innerHTML = `
     <div class="tiles">
-      <div class="tile ${b.level}" title="CLAUDE.md + CLAUDE.local.md ${b.mds} chars · hooks ${b.hooks} · descriptions ${b.descriptions}">
-        <span>Always-on context</span><strong>~${b.tokens.toLocaleString()} tokens</strong>
+      <div class="tile ${b.level}" id="np-budget" title=""CLAUDE.md + CLAUDE.local.md ${b.mds} chars · hooks ${b.hooks} · descriptions ${b.descriptions}">
+        <span>Always-on context ${hb('np.budget')}</span><strong>~${b.tokens.toLocaleString()} tokens</strong>
         <div class="meter"><i style="width:${pct}%;background:${color}"></i></div>
         <span class="small">${b.level === 'ok' ? 'Lean' : b.level === 'amber' ? 'Over 2k: check the heavy parts' : 'Over 4k: trim before creating'}</span>
       </div>
       <div class="tile"><span>Files</span><strong>${plan.files.length}</strong><span class="small">${plan.ids.length} parts</span></div>
     </div>
-    ${blocks.length ? `<div class="card"><h2 class="neg">Fix before creating</h2><ul class="list problems">${blocks.map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul></div>` : ''}
-    <div class="card">
-      <h2>Steps</h2>
+    ${blocks.length ? `<div class="card"><h2 class="neg">Fix before creating ${hb('np.problems')}</h2><ul class="list problems">${blocks.map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul></div>` : ''}
+    <div class="card" id="np-steps">
+      <h2>Steps ${hb('np.steps')}</h2>
       ${plan.steps.length ? plan.steps.map((s) => `<label class="part"><input type="checkbox" data-step="${esc(s.key)}" ${np.steps.has(s.key) ? 'checked' : ''}>
         <span><b>${esc(s.label)}</b><small><code>${esc(s.run)}</code>${s.needs ? ` · needs ${esc(s.needs)}` : ''}</small></span><span class="badge pending">${esc(s.phase)}</span></label>`).join('') : '<p class="muted small">No commands to run, just files.</p>'}
     </div>
-    <div class="card">
-      <div class="row"><h2>Files</h2><span class="spacer"></span><span class="muted small">Click a file to check or edit it for this project only</span></div>
+    <div class="card" id="np-files">
+      <div class="row"><h2>Files ${hb('np.files')}</h2><span class="spacer"></span><span class="muted small">Click a file to check or edit it for this project only</span></div>
       <ul class="list tree">${plan.files.map((f) => `
         <li class="click" data-file="${esc(f.path)}"><code class="ellipsis" style="flex:1">${esc(f.path)}</code>
           ${f.edited ? '<span class="badge running">edited</span>' : ''}
           ${f.overridden.length ? `<span class="badge changed" title="Replaces ${esc(f.overridden.join(', '))}">override</span>` : ''}
           <span class="muted small">${esc(f.from)}</span></li>`).join('')}</ul>
     </div>
-    <div class="row end"><button class="primary" id="create" ${blocks.length || !np.title.trim() ? 'disabled' : ''}>Create project</button></div>`;
+    <div class="row end">${hb('np.create')}<button class="primary" id="create" ${blocks.length || !np.title.trim() ? 'disabled' : ''}>Create project</button></div>`;
   $$('[data-step]', box).forEach((c) => c.addEventListener('change', () => { c.checked ? np.steps.add(c.dataset.step) : np.steps.delete(c.dataset.step); }));
-  $$('[data-file]', box).forEach((li) => li.addEventListener('click', () => openPlanFile(li.dataset.file)));
+  $$('[data-file]', box).forEach((li) => li.addEventListener('click', (e) => { if (!e.target.closest('.help-btn')) openPlanFile(li.dataset.file); }));
   $('#create', box).addEventListener('click', createProject);
 }
 
@@ -237,11 +244,11 @@ async function createProject() {
 const STATE_LABEL = { pending: 'pending', running: 'running', done: 'done', failed: 'failed', skipped: 'skipped' };
 function cardHtml(c, i) {
   return `<article class="fcard ${esc(c.state)}" data-card="${esc(c.key)}" ${rise(i)}>
-    <div class="head"><b>${esc(c.label)}</b><span class="badge ${esc(c.state)}">${STATE_LABEL[c.state] || esc(c.state)}</span></div>
+    <div class="head"><b>${esc(c.label)} ${c.key === 'later' ? hb('flow.later') : ''}</b><span class="badge ${esc(c.state)}">${STATE_LABEL[c.state] || esc(c.state)}</span></div>
     ${c.from ? `<span class="muted small">${esc(c.from)}</span>` : ''}
     ${c.detail ? `<pre>${esc(c.detail)}</pre>` : ''}
     ${c.state === 'running' ? `<div class="log ellipsis" data-log>${esc((S.flow.logs || {})[c.key] || 'working…')}</div>` : ''}
-    ${c.state === 'failed' && S.flow.live ? `<div class="row"><button class="small" data-retry="${esc(c.key)}">Retry</button><button class="small" data-skip="${esc(c.key)}">Skip</button></div>` : ''}
+    ${c.state === 'failed' && S.flow.live ? `<div class="row"><button class="small" data-retry="${esc(c.key)}">Retry</button><button class="small" data-skip="${esc(c.key)}">Skip</button>${hb('flow.retry')}</div>` : ''}
   </article>`;
 }
 function linkClass(next) { return next.state === 'running' ? 'live' : next.state === 'pending' ? 'dim' : ''; }
@@ -260,8 +267,8 @@ function flow(v) {
   const done = f.cards.length && f.cards.every((c) => ['done', 'skipped', 'failed'].includes(c.state));
   v.innerHTML = `
     <div class="row" style="margin-bottom:8px"><div><div class="muted small">${esc(f.target)}</div><h2 style="margin:2px 0 0">${esc(f.title || '')}</h2></div><span class="spacer"></span>
-      <button id="fl-open">Open folder</button>
-      ${f.live && f.createdFolder ? '<button class="danger" id="fl-delete">Delete folder</button>' : ''}
+      ${hb('flow.open')}<button id="fl-open">Open folder</button>
+      ${f.live && f.createdFolder ? `${hb('flow.delete')}<button class="danger" id="fl-delete">Delete folder</button>` : ''}
       <button class="primary" data-go="dashboard">Dashboard</button></div>
     <section class="flow" id="flow">${parts.join('')}</section>
     <p class="muted small" id="fl-status">${done ? doneText() : 'Working…'}</p>`;
@@ -324,7 +331,7 @@ window.api.onRun(async (ev) => {
 function presets(v) {
   v.innerHTML = `
     <div class="row" style="margin-bottom:14px"><span class="spacer"></span>
-      <button id="pr-harvest">Save a project as preset</button><button class="primary" id="pr-new">${svg('new')} New preset</button></div>
+      ${hb('presets.harvest')}<button id="pr-harvest">Save a project as preset</button>${hb('presets.new')}<button class="primary" id="pr-new">${svg('new')} New preset</button></div>
     <div class="presets">${S.state.presets.map((p, i) => `
       <button class="pick" data-edit="${esc(p.id)}" ${rise(i)}><b>${esc(p.name)}</b><span>${esc(p.description || '')}</span><span>${p.parts.length} parts</span></button>`).join('')}</div>`;
   $$('[data-edit]', v).forEach((b) => b.addEventListener('click', () => editPreset(S.state.presets.find((p) => p.id === b.dataset.edit))));
@@ -342,11 +349,11 @@ function editPreset(p) {
       <label class="f">Name<input id="m-name" value="${esc(p.name)}"></label>
       <label class="f wide">Description<input id="m-desc" value="${esc(p.description || '')}"></label>
     </div>
-    <p class="muted small">On = ticked when you pick this preset. Shown = listed but unticked. Blank = hidden.</p>
+    <p class="muted small">On = ticked when you pick this preset. Shown = listed but unticked. Blank = hidden. ${hb('presets.states')}</p>
     ${S.state.categories.map((cat) => {
       const list = S.state.parts.filter((x) => x.category === cat);
       return list.length ? `<div class="cat"><h3>${esc(S.state.labels[cat])}</h3>${list.map((x) => `
-        <div class="part"><span></span><span><b>${esc(x.name)}</b><small>${esc(x.id)}</small></span>
+        <div class="part"><span>${hbp(x.id)}</span><span><b>${esc(x.name)}</b><small>${esc(x.id)}</small></span>
           <select data-ps="${esc(x.id)}"><option value="">—</option><option value="on" ${stateOf(x.id) === 'on' ? 'selected' : ''}>On</option><option value="off" ${stateOf(x.id) === 'off' ? 'selected' : ''}>Shown</option></select></div>`).join('')}</div>` : '';
     }).join('')}
     <div class="row end"><button data-close>Cancel</button><button class="primary" id="m-save">Save preset</button></div>`, (m, close) => {
@@ -387,8 +394,8 @@ function parts(v) {
   const sel = S.part && partById(S.part);
   v.innerHTML = `
     <div class="editor">
-      <div class="card" style="max-height:calc(100vh - 140px);overflow:auto">
-        <div class="row" style="margin-bottom:8px"><h2>Parts</h2><span class="spacer"></span><button class="small primary" id="pt-new">New</button></div>
+      <div class="card" id="parts-list" style="max-height:calc(100vh - 140px);overflow:auto">
+        <div class="row" style="margin-bottom:8px"><h2>Parts</h2><span class="spacer"></span>${hb('parts.new')}<button class="small primary" id="pt-new">New</button></div>
         ${S.state.categories.map((cat) => `<div class="cat"><h3>${esc(S.state.labels[cat])}</h3>
           <ul class="list file-list">${S.state.parts.filter((p) => p.category === cat).map((p) => `<li class="click ${p.id === S.part ? 'on' : ''}" data-pick="${esc(p.id)}">${esc(p.name)}</li>`).join('') || '<li class="muted small">none</li>'}</ul></div>`).join('')}
       </div>
@@ -402,19 +409,19 @@ function parts(v) {
 function partEditor(p) {
   const files = ['part.json', ...p.files.map((f) => `files/${f}`)];
   return `<div class="card">
-      <div class="row"><div style="flex:1"><h2 style="margin:0">${esc(p.name)}</h2><span class="muted small">${esc(p.id)} · ${esc(p.description || '')}</span></div>
-        <button class="small" id="pt-dup">Duplicate</button></div>
+      <div class="row"><div style="flex:1"><h2 style="margin:0">${esc(p.name)} ${hbp(p.id)}</h2><span class="muted small">${esc(p.id)} · ${esc(p.description || '')}</span></div>
+        ${hb('parts.duplicate')}<button class="small" id="pt-dup">Duplicate</button></div>
     </div>
     <div class="editor" style="grid-template-columns:220px 1fr">
-      <div class="card"><ul class="list file-list">${files.map((f) => `<li class="click ${f === S.file ? 'on' : ''}" data-f="${esc(f)}" title="${esc(f)}"><code class="ellipsis">${esc(f)}</code></li>`).join('')}</ul>
+      <div class="card"><div class="row muted small" style="margin-bottom:6px">Files ${hb('parts.files')}</div><ul class="list file-list">${files.map((f) => `<li class="click ${f === S.file ? 'on' : ''}" data-f="${esc(f)}" title="${esc(f)}"><code class="ellipsis">${esc(f)}</code></li>`).join('')}</ul>
         <div class="row" style="margin-top:10px"><input id="pt-path" placeholder="files/path/to/file.md" style="flex:1;min-width:0"><button class="small" id="pt-add">Add</button></div></div>
       <div class="card">
         <div class="row" style="margin-bottom:8px"><code style="flex:1">${esc(S.file)}</code>
-          ${S.file !== 'part.json' ? '<button class="small danger" id="pt-del">Delete file</button>' : ''}<button class="small primary" id="pt-save">Save</button></div>
+          ${S.file !== 'part.json' ? '<button class="small danger" id="pt-del">Delete file</button>' : ''}${hb('parts.editor')}<button class="small primary" id="pt-save">Save</button></div>
         <textarea class="code" id="pt-text" spellcheck="false">Loading…</textarea>
       </div>
     </div>
-    ${p.category === 'hooks' ? `<div class="card"><h2>Hooks in this part</h2><div id="pt-hooks"></div>
+    ${p.category === 'hooks' ? `<div class="card"><h2>Hooks in this part ${hb('parts.hooks')}</h2><div id="pt-hooks"></div>
       <div class="form" style="margin-top:10px">
         <label class="f">Event<select id="hk-event">${HOOK_EVENTS.map((e) => `<option>${e}</option>`).join('')}</select></label>
         <label class="f">Matcher<input id="hk-matcher" placeholder="Edit|Write (tool events only)"></label>
@@ -511,19 +518,21 @@ function newPartModal() {
 /* Settings */
 function settings(v) {
   const s = S.state.settings;
-  v.innerHTML = `<div class="card" style="max-width:720px" ${rise(0)}>
+  v.innerHTML = `<div class="card" id="settings-card" style="max-width:720px" ${rise(0)}>
     <h2>Settings</h2>
     <div class="form">
-      <label class="f wide">Default parent folder<span class="row"><input id="st-parent" style="flex:1" value="${esc(s.parentFolder)}"><button id="st-browse">Browse</button></span></label>
-      <label class="f">First port<input id="st-port" type="number" value="${esc(s.firstPort)}"></label>
-      <label class="f">Theme<select id="st-theme"><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dark</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>Light</option></select></label>
-      <label class="f wide row" style="flex-direction:row;align-items:center"><input type="checkbox" id="st-npm" ${s.npmInstall ? 'checked' : ''}> Run npm install by default</label>
+      <label class="f wide" for="st-parent"><span>Default parent folder ${hb('set.parent')}</span><span class="row"><input id="st-parent" style="flex:1" value="${esc(s.parentFolder)}"><button id="st-browse">Browse</button></span></label>
+      <label class="f" for="st-port"><span>First port ${hb('set.port')}</span><input id="st-port" type="number" value="${esc(s.firstPort)}"></label>
+      <label class="f" for="st-theme"><span>Theme ${hb('set.theme')}</span><select id="st-theme"><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dark</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>Light</option></select></label>
+      <div class="f wide row" style="flex-direction:row;align-items:center"><label class="row"><input type="checkbox" id="st-npm" ${s.npmInstall ? 'checked' : ''}> Run npm install by default</label>${hb('set.npm')}</div>
+      <div class="f wide row" style="flex-direction:row;align-items:center"><button id="st-tour">Replay the tour</button>${hb('set.tour')}</div>
     </div>
     <p class="muted small">Ports already used by your other projects: ${esc(S.state.registry.reservedPorts.join(', ') || 'none found')}</p>
     <div class="row end"><button class="primary" id="st-save">Save</button></div></div>`;
+  $('#st-tour', v).addEventListener('click', () => startTour(0));
   $('#st-browse', v).addEventListener('click', async () => { const d = await safe(() => call('dialog:folder', $('#st-parent').value)); if (d) $('#st-parent').value = d; });
   $('#st-save', v).addEventListener('click', async () => {
-    const next = { parentFolder: $('#st-parent').value.trim() || 'C:\\', firstPort: Number($('#st-port').value), npmInstall: $('#st-npm').checked, theme: $('#st-theme').value };
+    const next = { ...s, parentFolder: $('#st-parent').value.trim() || 'C:\\', firstPort: Number($('#st-port').value), npmInstall: $('#st-npm').checked, theme: $('#st-theme').value };
     if (await safe(() => call('settings:save', next))) { toast('Settings saved'); S.np = null; await reload(); render(); }
   });
 }
@@ -548,6 +557,174 @@ function confirmBox(title, text, okLabel) {
   }, () => resolve(false)));
 }
 
+/* Help: "?" popovers */
+const paras = (text) => String(text || '').split(/\n\n+/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+let helpFrom = null; // the "?" button whose popover is open
+function closeHelp() {
+  const pop = $('#help-pop');
+  if (pop) pop.remove();
+  if (helpFrom) { helpFrom.setAttribute('aria-expanded', 'false'); if (document.body.contains(helpFrom)) helpFrom.focus(); }
+  helpFrom = null;
+}
+function partHelp(id) {
+  const p = partById(id);
+  if (!p) return null;
+  const extra = [
+    p.requires && p.requires.length ? `Needs: ${p.requires.join(', ')}.` : '',
+    p.conflicts && p.conflicts.length ? `Cannot be used with: ${p.conflicts.join(', ')}.` : '',
+  ].filter(Boolean).join(' ');
+  return { title: p.name, kicker: `${S.state.labels[p.category]} part · ${p.id}`, body: `${p.help || p.description || 'No help yet. Add a "help" field to this part.json in Parts.'}${extra ? `\n\n${extra}` : ''}` };
+}
+function openHelp(btn) {
+  const same = helpFrom === btn;
+  closeHelp();
+  if (same) return;
+  const entry = btn.dataset.helpPart ? partHelp(btn.dataset.helpPart) : HELP[btn.dataset.help];
+  if (!entry) return;
+  const pop = document.createElement('div');
+  pop.id = 'help-pop';
+  pop.className = 'help-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-labelledby', 'help-pop-title');
+  pop.tabIndex = -1;
+  pop.innerHTML = `<div class="row"><b id="help-pop-title">${esc(entry.title)}</b><span class="spacer"></span><button type="button" class="small" data-help-close aria-label="Close help">Close</button></div>
+    ${entry.kicker ? `<div class="muted small">${esc(entry.kicker)}</div>` : ''}<div class="help-body">${paras(entry.body)}</div>`;
+  document.body.append(pop);
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth; const h = pop.offsetHeight;
+  const left = Math.max(10, Math.min(r.left - 20, innerWidth - w - 10));
+  const below = r.bottom + 8 + h < innerHeight - 10;
+  pop.style.left = `${left}px`;
+  pop.style.top = `${Math.min(innerHeight - h - 10, Math.max(10, below ? r.bottom + 8 : r.top - h - 8))}px`;
+  helpFrom = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  pop.focus();
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.help-btn');
+  if (btn) { e.preventDefault(); e.stopPropagation(); openHelp(btn); return; }
+  if (e.target.closest('[data-help-close]') || (helpFrom && !e.target.closest('#help-pop'))) closeHelp();
+}, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && helpFrom) { e.stopPropagation(); closeHelp(); }
+}, true);
+
+/* Help view */
+function helpView(v) {
+  v.innerHTML = `
+    <div class="card" ${rise(0)}>
+      <div class="row"><input id="help-q" type="search" placeholder="Search help (for example: port, hook, budget, secret)" style="flex:1" aria-label="Search help">
+        <button class="primary" id="help-tour">Take the tour</button></div>
+    </div>
+    <div id="help-list"></div>`;
+  const list = $('#help-list', v);
+  const draw = () => {
+    const q = $('#help-q', v).value.trim().toLowerCase();
+    const hit = (e) => !q || `${e.title} ${e.body}`.toLowerCase().includes(q);
+    const blocks = HELP_SECTIONS.map(([sec, label]) => {
+      const items = Object.values(HELP).filter((e) => e.section === sec && hit(e));
+      return items.length ? `<section class="card"><h2>${esc(label)}</h2>${items.map((e) => `<details class="help-item" ${q ? 'open' : ''}><summary>${esc(e.title)}</summary>${paras(e.body)}</details>`).join('')}</section>` : '';
+    });
+    const parts = S.state.categories.map((cat) => {
+      const items = S.state.parts.filter((p) => p.category === cat).map((p) => partHelp(p.id)).filter(hit);
+      return items.length ? `<h3>${esc(S.state.labels[cat])}</h3>${items.map((e) => `<details class="help-item" ${q ? 'open' : ''}><summary>${esc(e.title)}</summary>${paras(e.body)}</details>`).join('')}` : '';
+    }).join('');
+    if (parts) blocks.push(`<section class="card"><h2>Parts library</h2>${parts}</section>`);
+    list.innerHTML = blocks.join('') || '<div class="card empty">Nothing matches. Try another word.</div>';
+  };
+  $('#help-q', v).addEventListener('input', draw);
+  $('#help-tour', v).addEventListener('click', () => startTour(0));
+  draw();
+}
+
+/* Guided tour */
+let tour = null;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function waitFor(sel, ms) {
+  for (let t = 0; t < ms; t += 100) { const el = $(sel); if (el) return el; await wait(100); }
+  return null;
+}
+function startTour(i = 0) {
+  closeHelp();
+  $$('.backdrop').forEach((b) => b.remove());
+  if (!$('#tour')) {
+    const t = document.createElement('div');
+    t.id = 'tour';
+    t.className = 'tour';
+    t.setAttribute('role', 'dialog');
+    t.setAttribute('aria-modal', 'true');
+    t.setAttribute('aria-labelledby', 'tour-title');
+    t.innerHTML = `<div class="tour-spot"></div><div class="tour-card" tabindex="-1">
+      <div class="muted small" id="tour-count"></div><h2 id="tour-title"></h2><p id="tour-text"></p>
+      <div class="row"><button id="tour-skip">Skip tour</button><span class="spacer"></span><button id="tour-back">Back</button><button class="primary" id="tour-next">Next</button></div></div>`;
+    document.body.append(t);
+    $('#tour-skip').addEventListener('click', () => endTour());
+    $('#tour-back').addEventListener('click', () => stepTour(-1));
+    $('#tour-next').addEventListener('click', () => stepTour(1));
+  }
+  tour = { i, el: null, token: 0 };
+  showTourStep();
+}
+function stepTour(d) {
+  if (!tour) return;
+  const n = tour.i + d;
+  if (n >= TOUR.length) return endTour();
+  if (n < 0) return;
+  tour.i = n;
+  showTourStep();
+}
+async function showTourStep() {
+  const token = ++tour.token;
+  const st = TOUR[tour.i];
+  const root = $('#tour');
+  root.classList.add('moving');
+  if (S.view !== st.view) { go(st.view); await wait(reducedMotion() ? 50 : 650); }
+  let el = st.sel ? await waitFor(st.sel, 2500) : null;
+  if (!tour || token !== tour.token) return; // user moved on meanwhile
+  if (el) { el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); await wait(reducedMotion() ? 0 : 380); }
+  if (!tour || token !== tour.token) return;
+  tour.el = el;
+  $('#tour-count').textContent = `Step ${tour.i + 1} of ${TOUR.length}`;
+  $('#tour-title').textContent = st.title;
+  $('#tour-text').textContent = st.text;
+  $('#tour-back').disabled = tour.i === 0;
+  $('#tour-next').textContent = tour.i === TOUR.length - 1 ? 'Done' : 'Next';
+  placeTour();
+  root.classList.remove('moving');
+  $('#tour-next').focus();
+}
+function placeTour() {
+  if (!tour) return;
+  const spot = $('#tour .tour-spot'); const card = $('#tour .tour-card');
+  const el = tour.el && document.body.contains(tour.el) ? tour.el : null;
+  $('#tour').classList.toggle('center', !el);
+  if (!el) { spot.style.cssText = ''; card.style.left = `${(innerWidth - card.offsetWidth) / 2}px`; card.style.top = `${(innerHeight - card.offsetHeight) / 2}px`; return; }
+  const r = el.getBoundingClientRect(); const pad = 8;
+  const top = Math.max(6, r.top - pad); const bottom = Math.min(innerHeight - 6, r.bottom + pad);
+  spot.style.cssText = `left:${r.left - pad}px;top:${top}px;width:${r.width + pad * 2}px;height:${Math.max(30, bottom - top)}px`;
+  const cw = card.offsetWidth; const ch = card.offsetHeight;
+  let x = r.right + 18; let y = r.top;
+  if (x + cw > innerWidth - 12) { x = Math.min(innerWidth - cw - 12, Math.max(12, r.left)); y = bottom + 14; }
+  if (y + ch > innerHeight - 12) y = Math.max(12, top - ch - 14);
+  if (y < 12) y = 12;
+  card.style.left = `${Math.max(12, x)}px`;
+  card.style.top = `${y}px`;
+}
+async function endTour() {
+  tour = null;
+  const t = $('#tour');
+  if (t) t.remove();
+  if (!S.state.settings.tourDone) S.state.settings = await safe(() => call('settings:save', { ...S.state.settings, tourDone: true })) || S.state.settings;
+}
+addEventListener('resize', () => placeTour());
+document.addEventListener('keydown', (e) => {
+  if (!tour) return;
+  if (e.key === 'Escape') { e.preventDefault(); endTour(); }
+  else if (e.key === 'ArrowRight') stepTour(1);
+  else if (e.key === 'ArrowLeft') stepTour(-1);
+});
+
 /* Boot */
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { if (a.dataset.go === 'new' && S.view !== 'new') S.np = null; go(a.dataset.go); } });
 $('#theme-btn').addEventListener('click', async () => {
@@ -556,4 +733,4 @@ $('#theme-btn').addEventListener('click', async () => {
   document.startViewTransition ? document.startViewTransition(go2) : go2();
 });
 $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-reload().then(render).catch((e) => { document.body.textContent = `Could not start: ${e.message}`; });
+reload().then(() => { render(); if (!S.state.settings.tourDone) startTour(0); }).catch((e) => { document.body.textContent = `Could not start: ${e.message}`; });

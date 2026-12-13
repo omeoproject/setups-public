@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULT_SETTINGS = { parentFolder: 'C:\\', firstPort: 8800, npmInstall: true, theme: 'dark' };
+const DEFAULT_SETTINGS = { parentFolder: 'C:\\', firstPort: 8800, npmInstall: true, theme: 'dark', tourDone: false };
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }

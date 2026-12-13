@@ -1,1 +1,5 @@
-{ "name": "SETUP-NOTES", "description": "Cloudflare one-time setup, running locally, and each deploy." }
+{
+  "name": "SETUP-NOTES",
+  "description": "Cloudflare one-time setup, running locally, and each deploy.",
+  "help": "Adds SETUP-NOTES.md: a table with the ports, Worker name, D1 database name and domain, then the one-time Cloudflare setup (clear a stray CLOUDFLARE_API_TOKEN, wrangler login, d1 create, secrets with wrangler secret put and .dev.vars), running locally, each deploy, and querying the live database.\n\nUse it with Web + Cloudflare D1; for other platforms most of it does not apply. No commands run and no context cost."
+}

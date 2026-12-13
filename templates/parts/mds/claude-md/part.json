@@ -1,6 +1,7 @@
 {
   "name": "CLAUDE.md",
   "description": "The base CLAUDE.md: what this is, commands, a few rules.",
+  "help": "Appends the base block to CLAUDE.md: the title, folder name and creation date; the commands npm run dev (with the localhost address) and npm test; and three rules: small plain changes with the matching test before saying done, never read .env*, .dev.vars or settings.local.json, and a wiki/decisions/ file for hard-to-reverse choices.\n\nUse it in nearly every project; other parts append below it. The commands assume npm, so edit them for Flutter-only projects. Cost: CLAUDE.md loads every session, so this is a small always-on block (about 120 tokens).",
   "append": {
     "CLAUDE.md": "# {{title}}\n\n## What this is\n{{title}} (`{{projectName}}`), created {{today}}.\n\n## Commands\n- `npm run dev`: start the app (web apps: http://localhost:{{port}})\n- `npm test`: run the tests\n\n## Rules\n- Small, plain changes. Run the matching test before saying done.\n- Never read or print `.env*`, `.dev.vars` or `settings.local.json`.\n- A hard-to-reverse choice gets its own file in `wiki/decisions/`.\n"
   }

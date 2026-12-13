@@ -24,6 +24,12 @@ npm start
   - **New** creates a part from blank; **Duplicate** gives a preset its own copy.
 - **Settings**: default parent folder, first port, whether `npm install` runs by default, and theme.
 
+## Help
+- Every view, field, step, meter and part has a **?** button. Click it, or press Enter on it, to see what it does, when to use it, what it changes, and any risk. Esc closes it.
+- The **Help** page in the sidebar has all of that text in one place, with search.
+- The **tour** starts by itself the first time you open the app. Replay it from Help or Settings. Use Next and Back (or the arrow keys); Esc ends it.
+- App help text lives in `src/renderer/help.js`. Each part's help is the `help` field in its `part.json`, which you can edit in Parts.
+
 ## Adding a part
 1. In the app, go to **Parts → New**. Or make the folder `templates/parts/<category>/<id>/` by hand.
 2. Put the files the new project should get under `files/`, using the same paths they'll have in the project.
@@ -31,7 +37,8 @@ npm start
    - `merge` for JSON files such as `package.json` and `.claude/settings.json`
    - `append` for text files such as `CLAUDE.md` and `.gitignore`
    - `steps` for commands to run, such as `npm install`
-4. Use placeholders like `{{projectName}}`, `{{port}}` and `{{dbName}}` instead of real names.
+4. Write a `help` text: what the part writes, when to use it, what it runs, and any cost or risk.
+5. Use placeholders like `{{projectName}}`, `{{port}}` and `{{dbName}}` instead of real names.
 
 The full format is in [templates/SPEC.md](templates/SPEC.md).
 

@@ -1,1 +1,5 @@
-{ "name": "README", "description": "A short README: what it is, how to run and test it." }
+{
+  "name": "README",
+  "description": "A short README: what it is, how to run and test it.",
+  "help": "Adds README.md with the project title, how to run it (npm install, npm run dev, the localhost address on the app port) and how to test it (npm test).\n\nUse it for any project you or others will come back to. The commands assume npm; edit them for Flutter or other stacks. No commands run and no context cost."
+}

@@ -1,6 +1,7 @@
 {
   "name": "Moneyger theme",
   "description": "Moneyger look: light tokens plus the dark glass theme with starfield and rise animation.",
+  "help": "Adds src/theme.css and appends its import to src/main.js. It sets Moneyger's light color tokens by default and a dark glass look with a CSS-only star layer when <html data-theme=\"dark\"> is set. Elements with data-rise get a staggered rise animation.\n\nUse it for the Moneyger look in Web apps. Requires Web; Sidebar shell requires it. No commands, no context cost.",
   "requires": ["platform/web"],
   "append": { "src/main.js": "import './theme.css';\n" }
 }

@@ -1,6 +1,7 @@
 {
   "name": "Tailwind CSS",
   "description": "Tailwind CSS 4 through its Vite plugin.",
+  "help": "Adds src/tailwind.css and replaces Web's vite.config.js with one that adds the @tailwindcss/vite plugin (the /api proxy to the app port stays). Merges tailwindcss 4 and @tailwindcss/vite into devDependencies and appends an import of tailwind.css to src/main.js.\n\nUse it if you want utility classes. Requires Web; off by default. Web's npm install step installs it. If you edited Web's vite.config.js, this version wins. No context cost.",
   "requires": ["platform/web"],
   "merge": { "package.json": { "devDependencies": { "tailwindcss": "^4.3.5", "@tailwindcss/vite": "^4.3.5" } } },
   "append": { "src/main.js": "import './tailwind.css';\n" }

@@ -1,1 +1,5 @@
-{ "name": "CI: test", "description": "GitHub Actions: npm ci and npm test on every push and pull request." }
+{
+  "name": "CI: test",
+  "description": "GitHub Actions: npm ci and npm test on every push and pull request.",
+  "help": "Adds .github/workflows/ci.yml: GitHub Actions runs npm ci and npm test on Node 22 for every push and pull request.\n\nUse it for npm projects pushed to GitHub. It needs a committed package-lock.json (npm ci fails without one) and a test script; skip it for projects with no package.json. Conflicts with CI: test + deploy, which already runs the tests. No local commands and no context cost; each run uses GitHub Actions minutes."
+}

@@ -1,6 +1,7 @@
 {
   "name": "Prototype gallery",
   "description": "prototypes/ with a gallery page, the glass kit, and a launch config on the prototype port.",
+  "help": "Adds prototypes/ with index.html (a gallery page), shared/glass.css (the dark glass look from Moneyger) and shared/ui.js (icons, staggered rise, view transitions, toasts, tooltip, tilt). Merges a \"prototypes\" entry into .claude/launch.json that serves the folder with python -m http.server on the prototype port ({{protoPort}}).\n\nUse it to sketch throwaway UI pages before building the real thing. Serving needs Python on PATH (nothing runs at setup). No context cost. Prototypes: 3D kit builds on it.",
   "merge": {
     ".claude/launch.json": {
       "version": "0.0.1",

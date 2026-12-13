@@ -1,6 +1,7 @@
 {
   "name": "Wiki context (lean)",
   "description": "SessionStart: wiki page names, open decisions and the last 3 log lines, at most 1500 chars.",
+  "help": "Adds .claude/hooks/wiki-context.mjs and merges a SessionStart hook into .claude/settings.json. At the start of each session it prints the wiki page names, the titles of decisions marked Status: open, and the last 3 dated lines of wiki/log.md, capped at 1500 characters. It prints nothing if wiki/ has no pages.\n\nRequires Lean Senior, which creates wiki/. Needs node on PATH. Cost: up to about 1500 characters of context every session (counted in the budget meter).",
   "requires": ["tokens/lean-senior"],
   "hookOutputChars": 1500,
   "merge": {

@@ -1,1 +1,5 @@
-{ "name": "Run skill", "description": "Project skill that says how to start, test and preview this project." }
+{
+  "name": "Run skill",
+  "description": "Project skill that says how to start, test and preview this project.",
+  "help": "Adds .claude/skills/run/SKILL.md, a project skill that tells Claude how to start the app (npm run dev on the app port, launch config app), use dev:ui for hot reload, run tests (matching file first, full suite once), serve prototypes on the prototype port, and find what holds a taken port (netstat, Windows).\n\nUse it with Web; parts of it assume Launch config and Prototype gallery. No commands. Cost: the skill's one-line description is always in context; the body loads only when used."
+}

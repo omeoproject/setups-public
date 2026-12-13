@@ -1,1 +1,5 @@
-{ "name": "Decisions", "description": "One file per decision in wiki/decisions/, starting with the stack." }
+{
+  "name": "Decisions",
+  "description": "One file per decision in wiki/decisions/, starting with the stack.",
+  "help": "Adds wiki/decisions/TEMPLATE.md (Status, Date, Context, Decision, Consequences) and wiki/decisions/0001-initial-stack.md, the first decision, accepted with today's date and pointing at package.json and CLAUDE.md.\n\nUse it when hard-to-reverse choices should be written down; the CLAUDE.md base rule points here. With Wiki context on, decisions marked Status: open are listed at session start. No commands and no always-on context cost."
+}

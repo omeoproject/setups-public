@@ -1,6 +1,7 @@
 {
   "name": "CI: test + deploy",
   "description": "GitHub Actions: tests on every PR; on main also D1 migrations and wrangler deploy.",
+  "help": "Adds .github/workflows/deploy.yml: on pull requests it runs npm ci and npm test; on a push to main it also applies D1 migrations remotely and runs npm run deploy.\n\nUse it once the app deploys to Cloudflare and you want main to ship itself. Requires Cloudflare Workers + D1; conflicts with CI: test (pick one). Tests work right away, but the deploy job fails until you add the repo secret CLOUDFLARE_API_TOKEN and the variable CLOUDFLARE_ACCOUNT_ID on GitHub. Risk: every merge to main goes live.",
   "requires": ["deploy/cloudflare-d1"],
   "conflicts": ["git/ci-test"],
   "notes": "CI deploy: in the GitHub repo settings add the secret CLOUDFLARE_API_TOKEN (Workers + D1 edit rights) and the variable CLOUDFLARE_ACCOUNT_ID."

@@ -168,3 +168,28 @@ textarea.code { width: 100%; min-height: 420px; resize: vertical; tab-size: 2; l
 .editor > *, .grid2 > *, #pt-body { min-width: 0; }
 textarea.code { overflow: auto; }
 .step { display: flex; align-items: center; }
+
+/* Help: "?" buttons, popover, Help view */
+.help-btn { width: 19px; height: 19px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; font: 700 .7rem/1 system-ui, sans-serif; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: transparent !important; flex: none; }
+.help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--accent-soft) !important; }
+.part { grid-template-columns: auto 1fr auto auto; }
+label.f > span:first-child { display: inline-flex; align-items: center; }
+.help-pop { position: fixed; z-index: 40; width: min(380px, calc(100vw - 20px)); max-height: 60vh; overflow: auto; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .6); animation: pop .3s var(--ease); }
+:root[data-theme="dark"] .help-pop { background: rgb(20 18 48 / .97); backdrop-filter: blur(22px); }
+.help-pop:focus { outline: none; }
+.help-pop p, .help-item p { margin: 8px 0 0; font-size: .88rem; line-height: 1.5; }
+.help-item { border-bottom: 1px solid var(--line); padding: 8px 2px; }
+.help-item:last-child { border-bottom: 0; }
+.help-item summary { cursor: pointer; font-weight: 600; }
+.help-item p { color: var(--muted); }
+#help-list h3 { margin: 14px 0 4px; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+
+/* Guided tour: spotlight + card */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour.center { background: rgb(0 0 0 / .55); }
+.tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgb(0 0 0 / .55), 0 0 0 2px var(--accent), 0 0 30px 4px color-mix(in srgb, var(--accent) 45%, transparent); transition: left .45s var(--ease), top .45s var(--ease), width .45s var(--ease), height .45s var(--ease); pointer-events: none; }
+.tour.center .tour-spot { display: none; }
+.tour-card { position: fixed; width: min(360px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .7); transition: left .45s var(--ease), top .45s var(--ease), opacity .25s; animation: pop .45s var(--ease); }
+:root[data-theme="dark"] .tour-card { background: rgb(20 18 48 / .97); }
+.tour-card h2 { margin: 2px 0 6px; } .tour-card p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+.tour.moving .tour-card { opacity: .35; }

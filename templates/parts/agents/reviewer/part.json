@@ -1,1 +1,5 @@
-{ "name": "Reviewer + /review", "description": "Sonnet reviewer for the current diff, run on demand with /review [--opus]." }
+{
+  "name": "Reviewer + /review",
+  "description": "Sonnet reviewer for the current diff, run on demand with /review [--opus].",
+  "help": "Adds .claude/agents/reviewer.md, a read-only Sonnet subagent that reviews the current git diff for real bugs (no style nits) and runs one targeted test, and .claude/commands/review.md, the /review command that starts it. /review --opus runs it on Opus for money, auth or data-loss changes.\n\nUse it in any git project where you want a second look on demand; it never runs by itself. No setup commands. Cost: the agent and command descriptions add a few dozen always-on tokens, and each review spends Sonnet (or Opus) tokens."
+}
