@@ -1,6 +1,7 @@
 {
   "name": "Cloudflare Workers + D1",
   "description": "D1 database as DB, a first migration, deploy scripts. No cloud calls.",
+  "help": "Adds migrations/0001_init.sql (a sample notes table) and .dev.vars.example (names of local secrets). Appends a [[d1_databases]] block to wrangler.toml binding the database as DB, with database_id left as SET_AFTER_d1_create. Merges package.json scripts deploy (vite build + wrangler deploy), db:migrate (local) and db:migrate:remote.\n\nUse it when the web app needs a database. Requires Web. Setup makes no cloud calls; going live later needs npx wrangler login, npx wrangler d1 create and the id pasted into wrangler.toml (see the Deploy later card).",
   "requires": ["platform/web"],
   "merge": {
     "package.json": {

@@ -1,6 +1,7 @@
 {
   "name": "Expo (React Native)",
   "description": "A blank Expo app in mobile/, made by create-expo-app.",
+  "help": "Copies no files. Runs npx create-expo-app@latest mobile --template blank --yes, which makes a blank React Native app in mobile/ with its own package.json and packages.\n\nUse it for a phone app next to the web app. Needs npx and internet; the step is on by default and slow. Because of @latest, the Expo version changes over time. The root CLAUDE.md, README, tests and CI do not cover mobile/.",
   "steps": [
     { "label": "Create Expo app in mobile/", "run": "npx create-expo-app@latest mobile --template blank --yes", "phase": "install", "default": true, "needs": "npx" }
   ]

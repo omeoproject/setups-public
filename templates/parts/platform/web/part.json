@@ -1,6 +1,7 @@
 {
   "name": "Web: Hono Worker + Vue 3",
   "description": "Cloudflare Worker (Hono) serving a Vue 3 + Vite app, with one Vitest test.",
+  "help": "Adds a Cloudflare Worker (worker/index.js, Hono, /api/health) that serves a Vue 3 + Vite app (index.html, src/), plus wrangler.toml, vite.config.js, vitest.config.js, test/health.test.js and .npmrc. Merges package.json: dev (build + wrangler dev on the app port), dev:ui, build, test (vitest) and packages. Appends node_modules, dist, .wrangler, .dev.vars, .env* to .gitignore.\n\nThe base for PWA, Capacitor, D1 and ui parts. Runs npm install (on, needs npm). Tailwind replaces vite.config.js; Sidebar shell replaces src/App.vue.",
   "merge": {
     "package.json": {
       "name": "{{projectName}}",

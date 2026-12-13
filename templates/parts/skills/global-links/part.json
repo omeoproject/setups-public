@@ -1,6 +1,7 @@
 {
   "name": "Global skill links",
   "description": "Points CLAUDE.md at the global skills instead of copying them.",
+  "help": "Appends a short \"Global skills\" block to CLAUDE.md that names skills from your global setup instead of copying them: smart-ship to ship work, apply-mcp for agent access, tdd for test-first work and prototype for throwaway UI.\n\nUse it on machines where those global skills are installed; elsewhere the names point at nothing. No files copied, no commands. Cost: a few lines (about 50 tokens) of always-on CLAUDE.md context.",
   "append": {
     "CLAUDE.md": "\n## Global skills (use, don't copy)\n- Ship finished work: `smart-ship`\n- Agent access to this app: `apply-mcp`\n- Test-first work: `tdd` · throwaway UI: `prototype`\n"
   }

@@ -1,6 +1,7 @@
 {
   "name": "Tests on stop",
   "description": "Runs npm test when Claude stops and sends it back to fix failures.",
+  "help": "Adds .claude/hooks/tests-on-stop.mjs and merges a Stop hook into .claude/settings.json. Each time Claude finishes, it runs npm test; on failure it sends the last 30 lines back and Claude keeps working. It sends back only once per stop, so it never loops.\n\nUse it when the test suite is fast and you never want Claude to stop on red. Off by default in the presets. Needs node and an npm test script. Cost: every stop waits for the whole suite (up to 5 minutes), and failure output adds tokens.",
   "merge": {
     ".claude/settings.json": {
       "hooks": {

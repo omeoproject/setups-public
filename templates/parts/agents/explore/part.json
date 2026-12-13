@@ -1,1 +1,5 @@
-{ "name": "Explore (Haiku)", "description": "Cheap read-only wide search that returns conclusions, not file dumps." }
+{
+  "name": "Explore (Haiku)",
+  "description": "Cheap read-only wide search that returns conclusions, not file dumps.",
+  "help": "Adds .claude/agents/explore.md: a read-only subagent named Explore that runs on Haiku with Read, Grep, Glob and read-only Bash. It searches wide and answers with the conclusion plus file:line for each spot, so file dumps stay out of your main session.\n\nUse it in medium or large codebases where you often ask \"where is X\"; skip it for tiny projects. No commands run. Cost: its one-line description is in context every session (a few dozen tokens). Model routing's CLAUDE.local.md tells Claude to use it."
+}

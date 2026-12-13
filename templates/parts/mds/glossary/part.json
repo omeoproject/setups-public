@@ -1,1 +1,5 @@
-{ "name": "Glossary", "description": "GLOSSARY.md for the project's own words." }
+{
+  "name": "Glossary",
+  "description": "GLOSSARY.md for the project's own words.",
+  "help": "Adds GLOSSARY.md: an empty table (Term, Means, Not to be confused with) for words this project uses in a special way, so code, tests and docs use them the same.\n\nUse it for projects with their own domain words; skip it for small tools. Off by default in the presets. No commands and no context cost. Nothing in CLAUDE.md points to it, so tell Claude about it when it matters."
+}

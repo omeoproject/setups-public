@@ -1,6 +1,7 @@
 {
   "name": "Capacitor (Android)",
   "description": "Wraps the built web app as an Android app with Capacitor.",
+  "help": "Adds capacitor.config.json (appId app.{{projectName}}, webDir dist) and merges into package.json the Capacitor 9 core, android and CLI packages plus a cap:sync script (vite build, then cap sync).\n\nUse it to ship the web app as an Android app. Requires Web. The step npx cap add android starts off. If the appId above has dashes, change it to letters and dots first. Later: npm run cap:sync, then npx cap open android to build in Android Studio.",
   "requires": ["platform/web"],
   "merge": {
     "package.json": {

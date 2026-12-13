@@ -1,6 +1,7 @@
 {
   "name": "Flutter",
   "description": "A Flutter app in mobile_flutter/, skipped when the Flutter SDK is missing.",
+  "help": "Copies no files. Runs flutter create mobile_flutter, which makes a Flutter app in mobile_flutter/.\n\nUse it for a Flutter app next to the main project. Needs the Flutter SDK on PATH; without it the card is marked skipped and nothing is made. The step is on by default. The root CLAUDE.md, README and CI parts assume npm, so they do not cover mobile_flutter/.",
   "steps": [
     { "label": "Create Flutter app", "run": "flutter create mobile_flutter", "phase": "install", "default": true, "needs": "flutter" }
   ]

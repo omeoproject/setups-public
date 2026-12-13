@@ -1,6 +1,7 @@
 {
   "name": "Launch config",
   "description": ".claude/launch.json so the preview pane can start the app.",
+  "help": "Merges an \"app\" entry into .claude/launch.json that runs npm run dev on the app port ({{port}}), so Claude's preview pane can start and show the app. No files copied, no commands run, no context cost.\n\nUse it for Web apps, whose dev script serves on that port. It does not fit Desktop, whose dev script opens an Electron window instead. Prototype gallery adds its own entry to the same file, and the Run skill names this one.",
   "merge": {
     ".claude/launch.json": {
       "version": "0.0.1",

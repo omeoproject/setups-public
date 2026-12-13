@@ -1,6 +1,7 @@
 {
   "name": "Model routing (light)",
   "description": "Sonnet by default, Haiku for wide searches, Opus only when you switch.",
+  "help": "Merges \"model\": \"sonnet\" into .claude/settings.json so sessions start on Sonnet. Adds CLAUDE.local.md with routing rules: Sonnet for normal work, the Haiku Explore agent for wide searches, the extractor agent for long files, Opus only after you run /model opus, review only on demand. Appends CLAUDE.local.md to .gitignore, so it stays on your machine.\n\nWorks best with the Explore and Extractor parts. No commands. Cost: CLAUDE.local.md loads every session (about 100 tokens).",
   "append": { ".gitignore": "CLAUDE.local.md\n" },
   "merge": { ".claude/settings.json": { "model": "sonnet" } }
 }

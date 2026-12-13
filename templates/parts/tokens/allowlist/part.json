@@ -1,6 +1,7 @@
 {
   "name": "Safe command allowlist",
   "description": "Pre-allows dev, test, build and local git commands; nothing that deploys or pushes.",
+  "help": "Merges permissions.allow into .claude/settings.json so Claude runs these without asking: npm run dev, npm test and npm run test, npm run build, npx vitest, npx wrangler dev, and git status, diff, log, add and commit.\n\nUse it to cut permission prompts on everyday work. Nothing that installs, deploys or pushes is allowed; those still ask. Risk: Claude can make local commits without asking. No commands and no context cost.",
   "merge": {
     ".claude/settings.json": {
       "permissions": {

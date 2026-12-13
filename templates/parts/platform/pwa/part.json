@@ -1,6 +1,7 @@
 {
   "name": "PWA",
   "description": "Installable web app: manifest, icon and a small offline service worker.",
+  "help": "Adds public/manifest.webmanifest, public/icon.svg, public/sw.js (offline cache: pages network first with the cached shell offline, built files cache first, /api never cached) and src/pwa.js, which links the manifest and registers the service worker in production builds only. Appends an import of pwa.js to src/main.js.\n\nUse it when the web app should be installable or work offline. Requires Web. No commands, no context cost. The cache is named shell-v1; rename it if users get stale files.",
   "requires": ["platform/web"],
   "append": { "src/main.js": "import './pwa.js';\n" }
 }

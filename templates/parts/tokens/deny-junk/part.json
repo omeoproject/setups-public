@@ -1,6 +1,7 @@
 {
   "name": "Block junk reads",
   "description": "Denies reads of node_modules, dist, .wrangler, coverage and the lock file.",
+  "help": "Merges permissions.deny into .claude/settings.json so Claude cannot read node_modules/, dist/, .wrangler/, coverage/ or package-lock.json with its Read tool.\n\nUse it in npm projects to stop costly accidental reads of generated files. Desktop's out/ folder is not on the list. If Claude really needs to look inside a package, remove that rule. No commands and no context cost.",
   "merge": {
     ".claude/settings.json": {
       "permissions": {

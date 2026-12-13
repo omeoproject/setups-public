@@ -1,6 +1,7 @@
 {
   "name": "Block secrets",
   "description": "Stops Claude reading or editing .env*, .dev.vars and settings.local.json.",
+  "help": "Adds .claude/hooks/block-secrets.mjs and merges a PreToolUse hook into .claude/settings.json for Read, Edit, Write, MultiEdit and NotebookEdit. A call is blocked when the file name starts with .env, starts with .dev.vars (except names ending in .example), or is settings.local.json; Claude is told the owner edits it by hand.\n\nUse it in every project that may hold secrets. Needs node on PATH. It checks file tools only, not Bash commands. Cost: a short node start on each file tool call; no context tokens.",
   "merge": {
     ".claude/settings.json": {
       "hooks": {

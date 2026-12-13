@@ -1,5 +1,6 @@
 {
   "name": "Sidebar shell",
   "description": "Replaces the hello page with a Moneyger-style shell: sidebar, top bar, stat tiles.",
+  "help": "Replaces src/App.vue (Web's hello page) with an app shell: a sidebar with Dashboard, Items and Reports, a top bar with a light/dark theme button, and four stat tiles showing 0. It styles itself with the Moneyger theme's variables.\n\nUse it as a starting layout for dashboard-style apps. Requires Moneyger theme; off by default. The hello page's /api/health check is gone with the old App.vue. No commands, no context cost.",
   "requires": ["ui/theme"]
 }

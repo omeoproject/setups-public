@@ -1,6 +1,7 @@
 {
   "name": "Git init",
   "description": "git init on main and one local first commit, no remote.",
+  "help": "Adds .gitattributes (text=auto, LF line endings). Runs git init -b main before installs, and as the very last step git add -A plus one local commit, \"chore: initial setup\". No remote is added and nothing is pushed.\n\nUse it in almost every project. Needs git on PATH (the card is skipped without it), and the commit needs your git name and email set. Both steps are on by default. The commit takes everything the other parts and installs made, so keep a .gitignore part ticked (Web and Desktop add one).",
   "steps": [
     { "label": "git init", "run": "git init -b main", "phase": "init", "default": true, "needs": "git" },
     { "label": "First commit", "run": "git add -A && git commit -q -m \"chore: initial setup\"", "phase": "final", "default": true, "needs": "git" }

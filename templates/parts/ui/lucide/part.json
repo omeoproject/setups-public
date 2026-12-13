@@ -1,6 +1,7 @@
 {
   "name": "Lucide icons",
   "description": "lucide-vue-next icon components.",
+  "help": "Merges lucide-vue-next into package.json dependencies, so Vue files can import icon components from it. No files are copied and nothing uses it yet.\n\nUse it in Web projects that need icons. Requires Web; Web's npm install step installs it. No commands of its own and no context cost.",
   "requires": ["platform/web"],
   "merge": { "package.json": { "dependencies": { "lucide-vue-next": "^1.0.0" } } }
 }

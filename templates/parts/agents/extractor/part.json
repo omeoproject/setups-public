@@ -1,1 +1,5 @@
-{ "name": "Extractor (Haiku)", "description": "Cheap reader that pulls specific facts out of long files." }
+{
+  "name": "Extractor (Haiku)",
+  "description": "Cheap reader that pulls specific facts out of long files.",
+  "help": "Adds .claude/agents/extractor.md: a read-only Haiku subagent (Read, Grep, Glob) that pulls exact facts out of long files or logs and returns them as a table or JSON with the file path for each value. Missing or unclear values come back as unknown, never guessed.\n\nUse it when you often mine big logs, exports or specs; most projects don't need it, so it starts off in the presets. No commands run. Cost: its description is in context every session (a few dozen tokens)."
+}

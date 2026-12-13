@@ -1,5 +1,6 @@
 {
   "name": "Prototypes: 3D kit",
   "description": "three-kit.js helpers for three.js prototype pages (three from a CDN import map).",
+  "help": "Adds prototypes/shared/three-kit.js: three.js helpers for prototype pages (a stage with renderer, camera, labels and orbit controls, a starfield, glow, tweening, picking).\n\nthree.js is not installed. Pages load it from the jsDelivr CDN through the import map shown in a comment in prototypes/index.html, so they need internet.\n\nUse it only for 3D mockups. Requires Prototype gallery. No commands run and no context cost.",
   "requires": ["artifacts/prototypes"]
 }
