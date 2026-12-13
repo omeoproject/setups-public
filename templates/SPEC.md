@@ -14,6 +14,7 @@ Inside one category, parts are applied in the order the preset lists them.
 {
   "name": "Cloudflare Workers + D1",
   "description": "One line shown on the part card.",
+  "help": "Full explanation shown by the part's ? button and on the Help page: what it writes, when to use it, what it runs, and any cost or risk.",
   "requires": ["platform/web"],
   "conflicts": ["git/ci-test"],
   "merge": {
@@ -35,7 +36,7 @@ Inside one category, parts are applied in the order the preset lists them.
 }
 ```
 
-Every key except `name` and `description` is optional.
+Every key except `name` and `description` is optional. Give every part a `help` too: the tests check that each part has one.
 
 - **merge** deep-merges JSON into that project file and creates the file if it is missing. Objects merge key by key. Arrays are joined, and exact duplicates are dropped.
 - **append** adds text to the end of that project file and creates the file if it is missing.
